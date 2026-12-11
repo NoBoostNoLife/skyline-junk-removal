@@ -44,20 +44,12 @@ const timelines = [
 	{ label: 'Within a month', icon: icons.calendar },
 	{ label: 'Just getting prices', icon: icons.tag },
 ];
-const nextSteps = [
-	'I text you a price range based on your answers.',
-	"Send me a few photos and I'll lock in an exact price.",
-	"Pick a time and I'll haul it all away.",
-];
 const badges = [
 	{ label: 'Same/next-day', icon: icons.clock },
 	{ label: 'Exact price by text', icon: icons.message },
 	{ label: 'We do all the lifting', icon: icons.lifting },
 ];
 
-// Netlify Forms accepts one file per field, so each photo gets its own field.
-const MAX_PHOTOS = 8;
-const photoSlots = Array.from({ length: MAX_PHOTOS }, (_, i) => `photo_${i + 1}`);
 
 const faqs = [
 	{ q: 'What do you take?', a: 'Almost anything: furniture, mattresses, appliances, yard waste, construction debris, and whole-room cleanouts.' },
@@ -108,6 +100,24 @@ const heading ='text-center text-[28px] font-bold leading-tight tracking-tight t
 		<noscript>
 			<img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1695448805262358&ev=PageView&noscript=1" />
 		</noscript>
+
+		<!--
+			Netlify reads this at deploy time to register the "quote" form. Visitors never see it;
+			the script below sends the same field names. Netlify keeps one file per field,
+			so the 2nd and 3rd photos need their own fields.
+		-->
+		<form name="quote" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" hidden>
+			<input type="hidden" name="bot-field" />
+			<input type="text" name="items" />
+			<input type="text" name="amount" />
+			<input type="text" name="timeline" />
+			<input type="text" name="zip" />
+			<input type="text" name="first_name" />
+			<input type="tel" name="phone" />
+			<input type="file" name="photos" accept="image/*" multiple />
+			<input type="file" name="photos_2" accept="image/*" />
+			<input type="file" name="photos_3" accept="image/*" />
+		</form>
 
 		<header class="flex justify-center py-4">
 			<img src="/logo.png" alt="Skyline Junk Removal" class="h-16 w-16" width="64" height="64" />
@@ -264,12 +274,7 @@ const heading ='text-center text-[28px] font-bold leading-tight tracking-tight t
 				</p>
 				<h2 class={`mt-2 ${heading}`} tabindex="-1">Last step! Where should I text your price?</h2>
 
-				<form id="quote-form" name="junk-quote" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" novalidate class="mt-8 space-y-4">
-					<input type="hidden" name="form-name" value="junk-quote" />
-					<input type="hidden" name="items" />
-					<input type="hidden" name="amount" />
-					<input type="hidden" name="timeline" />
-					<input type="hidden" name="zip" />
+				<form id="quote-form" novalidate class="mt-8 space-y-4">
 					<p hidden>
 						<label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
 					</p>
@@ -288,12 +293,10 @@ const heading ='text-center text-[28px] font-bold leading-tight tracking-tight t
 
 					<div>
 						<label class="photo-picker flex min-h-14 cursor-pointer items-center justify-center rounded-xl border border-dashed border-gray-300 px-4 py-4 text-center font-semibold text-[#0B1730]">
-							<span>Add photos for a faster price <span class="font-normal text-gray-500">(optional)</span></span>
+							<span>Add photos for a faster price <span class="font-normal text-gray-500">(optional, up to 3)</span></span>
 							<input id="photo-picker" type="file" accept="image/*" multiple class="sr-only" />
 						</label>
 						<p id="photo-status" class="mt-2 text-[15px]" aria-live="polite" hidden></p>
-						<!-- Declared so Netlify detects them at build time; filled in on submit. -->
-						{photoSlots.map((name) => <input type="file" name={name} accept="image/*" hidden />)}
 					</div>
 
 					<p id="form-error" class="rounded-xl bg-red-50 px-4 py-3 text-[15px] text-red-800" role="alert" hidden>
@@ -313,20 +316,8 @@ const heading ='text-center text-[28px] font-bold leading-tight tracking-tight t
 					<div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#EEF2FF]">
 						<svg class="h-14 w-14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" stroke="#22B8E6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
 					</div>
-					<h2 id="thanks-heading" class={`mt-6 break-words ${heading}`} tabindex="-1">You're all set!</h2>
-					<p class="mt-3 text-[17px] leading-relaxed text-balance">I'll text you shortly with your price. Keep an eye on your phone.</p>
-
-					<div class={`mt-8 text-left ${panel}`}>
-						<h3 class={`text-center ${eyebrow}`}>WHAT HAPPENS NEXT</h3>
-						<ol class="mt-4 space-y-4">
-							{nextSteps.map((step, i) => (
-								<li class="flex items-start gap-3">
-									<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1E40D8] text-[15px] font-bold text-white" aria-hidden="true">{i + 1}</span>
-									<span class="pt-0.5 text-base leading-snug">{step}</span>
-								</li>
-							))}
-						</ol>
-					</div>
+					<h2 id="thanks-heading" class={`mt-6 break-words ${heading}`} tabindex="-1">Got it!</h2>
+					<p class="mt-3 text-[17px] leading-relaxed text-balance">I'll text you shortly to go over the details and get you a price.</p>
 
 					<div class="mt-8 flex items-center justify-center gap-3.5 text-left">
 						<span class="h-14 w-14 shrink-0 overflow-hidden rounded-full">
@@ -347,8 +338,9 @@ const heading ='text-center text-[28px] font-bold leading-tight tracking-tight t
 		<div class="h-[calc(40px+env(safe-area-inset-bottom))]"></div>
 
 		<script>
-			const MAX_PHOTOS = 8;
-			const MAX_UPLOAD_BYTES = 7 * 1024 * 1024; // Netlify rejects requests over 8 MB
+			const PHOTO_FIELDS = ['photos', 'photos_2', 'photos_3'];
+			// Netlify rejects submissions over 8 MB, so three photos must each stay well under 3 MB.
+			const MAX_PHOTO_BYTES = 2.5 * 1024 * 1024;
 
 			const $ = (selector) => document.querySelector(selector);
 			const screens = document.querySelectorAll('.screen');
@@ -498,18 +490,18 @@ const heading ='text-center text-[28px] font-bold leading-tight tracking-tight t
 				advanceTimer = setTimeout(() => go(5), 1500);
 			});
 
+			// ---------- Photos ----------
 			picker.addEventListener('change', () => {
 				const count = picker.files.length;
 				const status = $('#photo-status');
 				status.hidden = count === 0;
 				status.textContent =
-					count > MAX_PHOTOS
-						? `The first ${MAX_PHOTOS} photos will be sent.`
+					count > PHOTO_FIELDS.length
+						? `Only the first ${PHOTO_FIELDS.length} photos will be sent.`
 						: `${count} photo${count === 1 ? '' : 's'} added`;
 			});
 
-			// ---------- Submit ----------
-			// iPhone photos are several MB each, so shrink them before uploading.
+			// Phone photos are often several MB, so shrink them before uploading.
 			async function shrink(file) {
 				const url = URL.createObjectURL(file);
 				try {
@@ -526,30 +518,31 @@ const heading ='text-center text-[28px] font-bold leading-tight tracking-tight t
 						return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
 					}
 					return file;
-				} catch {
+				} catch (error) {
+					console.warn('Could not compress photo', file.name, error);
 					return file;
 				} finally {
 					URL.revokeObjectURL(url);
 				}
 			}
 
+			// ---------- Submit ----------
 			async function buildData() {
-				const data = new FormData(form);
-				data.set('items', answers.items.join('; '));
-				data.set('amount', answers.amount);
-				data.set('timeline', answers.timeline);
-				data.set('zip', zip.value);
-				for (let i = 1; i <= MAX_PHOTOS; i++) data.delete(`photo_${i}`);
+				const data = new FormData();
+				data.append('form-name', 'quote');
+				data.append('bot-field', form.elements['bot-field'].value);
+				data.append('items', answers.items.join('; '));
+				data.append('amount', answers.amount);
+				data.append('timeline', answers.timeline);
+				data.append('zip', zip.value);
+				data.append('first_name', firstName.value.trim());
+				data.append('phone', phone.value);
 
-				let total = 0;
-				let slot = 1;
-				for (const original of [...picker.files].slice(0, MAX_PHOTOS)) {
-					const photo = await shrink(original);
-					// A photo that is too big is skipped so the lead still goes through.
-					if (total + photo.size > MAX_UPLOAD_BYTES) continue;
-					total += photo.size;
-					data.append(`photo_${slot++}`, photo, photo.name);
-				}
+				const photos = await Promise.all([...picker.files].slice(0, PHOTO_FIELDS.length).map(shrink));
+				// A photo that is still too big is left out so the lead goes through.
+				photos
+					.filter((photo) => photo.size <= MAX_PHOTO_BYTES)
+					.forEach((photo, i) => data.append(PHOTO_FIELDS[i], photo, photo.name));
 				return data;
 			}
 
@@ -573,21 +566,31 @@ const heading ='text-center text-[28px] font-bold leading-tight tracking-tight t
 				submitButton.textContent = 'Sending…';
 
 				try {
+					// No Content-Type header: the browser sets the multipart boundary itself.
 					const response = await fetch('/', {
 						method: 'POST',
 						body: await buildData(),
 						signal: AbortSignal.timeout?.(60000),
 					});
-					if (!response.ok) throw new Error(`Form submit failed: ${response.status}`);
+					if (!response.ok) {
+						console.error('Netlify response:', {
+							status: response.status,
+							statusText: response.statusText,
+							url: response.url,
+							headers: Object.fromEntries(response.headers),
+							body: await response.text(),
+						});
+						throw new Error(`Netlify returned ${response.status}`);
+					}
 
-					$('#thanks-heading').textContent = `You're all set, ${firstName.value.trim()}!`;
+					$('#thanks-heading').textContent = `Got it, ${firstName.value.trim()}!`;
 					go(6);
 					if (!leadSent) {
 						leadSent = true;
 						window.fbq?.('track', 'Lead');
 					}
 				} catch (error) {
-					console.error(error);
+					console.error('Form submit failed.', error);
 					formError.hidden = false;
 					formError.scrollIntoView({ block: 'center', behavior: 'smooth' });
 				} finally {
