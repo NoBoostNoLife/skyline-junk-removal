@@ -1,0 +1,53 @@
+---
+import '../styles/global.css';
+
+const sections = [
+	{
+		title: 'What we collect',
+		text: 'When you ask for a quote, we collect your first name, ZIP code, mobile phone number, your answers about the job, and any photos you choose to add.',
+	},
+	{
+		title: 'How we use it',
+		text: 'We use it to price your job, text or call you about your request, and schedule your pickup.',
+	},
+	{
+		title: 'Text messages',
+		text: 'By submitting the form, you agree to receive texts from Skyline Junk Removal about your request. Message and data rates may apply. Reply STOP to stop receiving texts, or HELP for help.',
+	},
+	{
+		title: 'Who sees it',
+		text: 'We do not sell your information. We do not share your mobile number or texting consent with anyone for their marketing. Our website host, Netlify, processes the form for us.',
+	},
+	{
+		title: 'Cookies and ads',
+		text: 'This site uses the Meta Pixel, which uses cookies to tell us how our Facebook and Instagram ads are performing. Meta receives information about your visit, such as the pages you view and whether you sent a quote request. You can control this in your Meta ad settings.',
+	},
+	{
+		title: 'Questions or deletion requests',
+		text: 'Text or call (224) 500-0177 to ask what we have about you or to have it deleted.',
+	},
+];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#FFFFFF" />
+		<title>Privacy Policy | Skyline Junk Removal</title>
+		<link rel="icon" type="image/png" href="/logo.png" />
+	</head>
+	<body class="bg-white font-[-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif] text-[#374151] antialiased">
+		<main class="mx-auto max-w-[560px] px-5 py-10">
+			<a href="/" class="text-[15px] underline">&larr; Back to Skyline Junk Removal</a>
+			<h1 class="mt-8 text-3xl font-bold text-[#0B1730]">Privacy Policy</h1>
+			{sections.map(({ title, text }) => (
+				<section class="mt-8">
+					<h2 class="text-lg font-bold text-[#0B1730]">{title}</h2>
+					<p class="mt-2 leading-relaxed">{text}</p>
+				</section>
+			))}
+		</main>
+	</body>
+</html>
